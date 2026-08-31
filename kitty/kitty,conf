@@ -1,0 +1,26 @@
+# ~/.config/kitty/kitty.conf
+
+# --- Pywal Theme Integration ---
+include ~/.cache/wal/colors-kitty.conf
+
+# --- Transparency ---
+background_opacity 0.80
+dynamic_background_opacity yes
+
+# --- Window Layout & Splits ---
+enabled_layouts splits
+
+# Create splits with Ctrl + Shift + 9 (vertical) and Ctrl + Shift + 0 (horizontal)
+map ctrl+shift+9 launch --location=vsplit
+map ctrl+shift+0 launch --location=hsplit
+
+# Move focus between split windows with Ctrl + Shift + Arrows
+map ctrl+shift+left  neighboring_window left
+map ctrl+shift+right neighboring_window right
+map ctrl+shift+up    neighboring_window up
+map ctrl+shift+down  neighboring_window down
+
+# --- Appearance ---
+font_family      Hack Nerd Font
+font_size        11.0
+window_padding_width 4

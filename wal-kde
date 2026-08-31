@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -e
+
+WALLPAPER="$1"
+
+if [ -z "$WALLPAPER" ] || [ ! -f "$WALLPAPER" ]; then
+    echo "Usage: wal-kde /path/to/image.jpg"
+    exit 1
+fi
+
+# 1. Generate Pywal palette silently
+wal -i "$WALLPAPER" -n -q 2>/dev/null
+
+# 2. Convert Pywal colors into KDE color scheme
+~/.local/bin/pywal-to-kde
+
+# 3. Apply the generated Pywal color scheme to KDE Plasma and Dolphin
+plasma-apply-colorscheme Pywal
+
+# 4. Set desktop wallpaper natively in KDE Plasma
+plasma-apply-wallpaperimage "$WALLPAPER"
+
+# 5. Instantly reload all Kitty terminal windows and splits
+killall -USR1 kitty || true
+
+echo "Theme cleanly applied to KDE Plasma, Dolphin, and Kitty."

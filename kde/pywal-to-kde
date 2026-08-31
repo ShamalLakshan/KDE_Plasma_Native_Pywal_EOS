@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+import json
+import os
+import sys
+
+wal_json_path = os.path.expanduser("~/.cache/wal/colors.json")
+kde_scheme_dir = os.path.expanduser("~/.local/share/color-schemes")
+
+if not os.path.exists(wal_json_path):
+    sys.exit(1)
+
+with open(wal_json_path, "r") as f:
+    data = json.load(f)
+
+def hex_to_rgb(h):
+    h = h.lstrip('#')
+    return f"{int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)}"
+
+bg = hex_to_rgb(data["special"]["background"])
+fg = hex_to_rgb(data["special"]["foreground"])
+c = [hex_to_rgb(data["colors"][f"color{i}"]) for i in range(16)]
+
+kde_template = f"""[General]
+ColorScheme=Pywal
+Name=Pywal
+shadeSortColumn=true
+
+[Colors:Window]
+BackgroundNormal={bg}
+BackgroundAlternate={c[8]}
+ForegroundNormal={fg}
+ForegroundActive={fg}
+ForegroundInactive={c[8]}
+ForegroundLink={c[4]}
+ForegroundVisited={c[5]}
+ForegroundNegative={c[1]}
+ForegroundNeutral={c[5]}
+ForegroundPositive={c[2]}
+DecorationFocus={c[4]}
+DecorationHover={c[5]}
+
+[Colors:View]
+BackgroundNormal={bg}
+BackgroundAlternate={c[8]}
+ForegroundNormal={fg}
+ForegroundActive={fg}
+ForegroundInactive={c[8]}
+ForegroundLink={c[4]}
+ForegroundVisited={c[5]}
+ForegroundNegative={c[1]}
+ForegroundNeutral={c[5]}
+ForegroundPositive={c[2]}
+DecorationFocus={c[4]}
+DecorationHover={c[5]}
+
+[Colors:Button]
+BackgroundNormal={c[8]}
+BackgroundAlternate={bg}
+ForegroundNormal={fg}
+ForegroundActive={fg}
+ForegroundInactive={c[8]}
+ForegroundLink={c[4]}
+ForegroundVisited={c[5]}
+ForegroundNegative={c[1]}
+ForegroundNeutral={c[5]}
+ForegroundPositive={c[2]}
+DecorationFocus={c[4]}
+DecorationHover={c[5]}
+
+[Colors:Selection]
+BackgroundNormal={c[4]}
+BackgroundAlternate={c[4]}
+ForegroundNormal={bg}
+ForegroundActive={bg}
+ForegroundInactive={c[8]}
+ForegroundLink={c[5]}
+ForegroundVisited={c[5]}
+ForegroundNegative={c[1]}
+ForegroundNeutral={c[5]}
+ForegroundPositive={c[2]}
+DecorationFocus={c[4]}
+DecorationHover={c[5]}
+
+[Colors:Tooltip]
+BackgroundNormal={bg}
+BackgroundAlternate={c[8]}
+ForegroundNormal={fg}
+ForegroundActive={fg}
+ForegroundInactive={c[8]}
+ForegroundLink={c[4]}
+ForegroundVisited={c[5]}
+ForegroundNegative={c[1]}
+ForegroundNeutral={c[5]}
+ForegroundPositive={c[2]}
+DecorationFocus={c[4]}
+DecorationHover={c[5]}
+
+[Colors:Header]
+BackgroundNormal={bg}
+BackgroundAlternate={c[8]}
+ForegroundNormal={fg}
+ForegroundActive={fg}
+ForegroundInactive={c[8]}
+ForegroundLink={c[4]}
+ForegroundVisited={c[5]}
+ForegroundNegative={c[1]}
+ForegroundNeutral={c[5]}
+ForegroundPositive={c[2]}
+DecorationFocus={c[4]}
+DecorationHover={c[5]}
+
+[Colors:Header][Inactive]
+BackgroundNormal={bg}
+BackgroundAlternate={c[8]}
+ForegroundNormal={c[8]}
+ForegroundActive={c[8]}
+ForegroundInactive={c[8]}
+ForegroundLink={c[4]}
+ForegroundVisited={c[5]}
+ForegroundNegative={c[1]}
+ForegroundNeutral={c[5]}
+ForegroundPositive={c[2]}
+DecorationFocus={c[4]}
+DecorationHover={c[5]}
+
+[WM]
+activeBackground={bg}
+activeForeground={fg}
+inactiveBackground={bg}
+inactiveForeground={c[8]}
+"""
+
+os.makedirs(kde_scheme_dir, exist_ok=True)
+with open(os.path.join(kde_scheme_dir, "Pywal.colors"), "w") as f:
+    f.write(kde_template)
