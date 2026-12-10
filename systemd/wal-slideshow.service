@@ -1,0 +1,6 @@
+[Unit]
+Description=Rotate Wallpaper and Pywal Theme
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/wal-slideshow

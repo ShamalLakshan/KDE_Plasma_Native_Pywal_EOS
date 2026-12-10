@@ -8,19 +8,18 @@ if [ -z "$WALLPAPER" ] || [ ! -f "$WALLPAPER" ]; then
     exit 1
 fi
 
-# 1. Generate Pywal palette silently
-wal -i "$WALLPAPER" -n -q 2>/dev/null
+# 1. Generate Pywal palette (16 colors)
+wal -i "$WALLPAPER" -n -q --cols16 lighten --saturate 0.4 --contrast 3.0 2>/dev/null
 
-# 2. Convert Pywal colors into KDE color scheme
+# 2. Convert Pywal colors for KDE
 ~/.local/bin/pywal-to-kde
 
-# 3. Apply the generated Pywal color scheme to KDE Plasma and Dolphin
+# 3. Apply to KDE Plasma and Dolphin
 plasma-apply-colorscheme Pywal
-
-# 4. Set desktop wallpaper natively in KDE Plasma
 plasma-apply-wallpaperimage "$WALLPAPER"
 
-# 5. Instantly reload all Kitty terminal windows and splits
+# 4. Update ALL open Kitty terminals instantly
+# This single command tells Kitty to reload kitty.conf and the Pywal file
 killall -USR1 kitty || true
 
 echo "Theme cleanly applied to KDE Plasma, Dolphin, and Kitty."

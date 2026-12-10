@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+WALLPAPER_DIR="$HOME/Pictures/Wallpapers"
+
+# Find a random image file (jpg, png, webp)
+RANDOM_WALL=$(find "$WALLPAPER_DIR" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) | shuf -n 1)
+
+if [ -n "$RANDOM_WALL" ]; then
+    "$HOME/.local/bin/wal-kde" "$RANDOM_WALL"
+fi

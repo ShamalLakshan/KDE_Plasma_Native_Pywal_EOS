@@ -20,7 +20,7 @@ Unlike standard Pywal dotfiles that rely on X11 workarounds (like feh or xrdb) w
 ## Prerequisites
 - Ensure you have the following installed on your system (e.g., Arch Linux/EndeavourOS):
 ```
-python-pywal, imagemagick, kitty
+python-pywal16, imagemagick, kitty, vim
 ```
 
 - Make sure ~/.local/bin is in your shell's $PATH so the system can find your custom scripts. Add this to your ~/.zshrc or ~/.bashrc:
@@ -29,24 +29,29 @@ export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ## Kitty config
-File Location: ```~/.config/kitty/kitty.conf```
-[kitty.conf](./kitty/kitty,conf)
+File Location: `~/.config/kitty/kitty.conf` and `~/.config/kitty/scrollback-vim.sh`
+- [kitty.conf](./kitty/kitty.conf)
+- [scrollback-vim.sh](./kitty/scrollback-vim.sh)
 
-- Configures Kitty to accept Pywal's dynamic colors, enables background transparency, and sets up terminal window splits (Ctrl+Shift+9 and Ctrl+Shift+0) since i wanted the konsole like split features as i am used to it.
+- Configures Kitty to load Pywal's dynamic colors (`~/.cache/wal/colors-kitty.conf`), sets `background_opacity 0.75` with dynamic opacity enabled, and sets up terminal window splits (`Ctrl+Shift+9` / `Ctrl+Shift+0`, navigation via arrows or `Ctrl+Shift+H/J/K/L`).
+- Adds `Ctrl+Backspace` word deletion, remapped scrollback bindings (`Alt+Shift+H/J/K`), and a custom Vim-based scrollback pager (`scrollback-vim.sh`) for keyboard-driven text selection and copying.
+- Make the pager executable (`chmod +x ~/.config/kitty/scrollback-vim.sh`) and update the path in `scrollback_pager` if restoring under a different username.
 
 ## KDE Generator
-File: ```~/.local/bin/pywal-to-kde```
-- A Python script that reads Pywal's output and constructs a native KDE color scheme file. It includes specific overrides for [Colors:Header] so KDE window titlebars perfectly match the application background. [Read this!](#additional-adjustments)
-[pywal-to-kde](./kde/pywal-to-kde)
+File: `~/.local/bin/pywal-to-kde`
+- A Python script that reads `~/.cache/wal/colors.json` and writes a native KDE color scheme to `~/.local/share/color-schemes/Pywal.colors`.
+- Keeps KDE surface backgrounds (`Window`, `View`, `Button`, `Tooltip`, `Complementary`, and `Header`) dark by blending `background` and `foreground` instead of using bright `color8`.
+- Tames `[Colors:Selection]` background and verifies WCAG contrast (`>= 5.0:1` for selection, `>= 4.5:1` for muted/inactive and semantic foregrounds) so bright pywal accents don't collapse text readability.
+- [pywal-to-kde](./kde/pywal-to-kde)
 
-- Create the file, and give permissions:  ```chmod +x ~/.local/bin/pywal-to-kde```
+- Create the file, and give permissions: `chmod +x ~/.local/bin/pywal-to-kde`
 
 ## Master Script
-File: ```~/.local/bin/wal-kde```
-- The primary script. It extracts colors, generates the KDE theme, applies it to the desktop natively, sets the Plasma wallpaper, and sends a live reload signal to all open Kitty terminals.
-[wal-kde](./wal-kde)
+File: `~/.local/bin/wal-kde`
+- The primary script. It generates the 16-color Pywal palette (`wal -i "$WALLPAPER" -n -q --cols16 lighten --saturate 0.4 --contrast 3.0`), converts it via `pywal-to-kde`, applies the `Pywal` color scheme and wallpaper to Plasma, and sends `USR1` to reload all open Kitty windows.
+- [wal-kde](./wal-kde)
 
-Give necessary permissions: ```chmod +x ~/.local/bin/wal-kde```
+Give necessary permissions: `chmod +x ~/.local/bin/wal-kde`
 
 --- 
 After the setup of everything, we need to tackle the problem of wallpaper slideshows.. since the scripts cannot read the wallpapers set by the KDE wallpaper settings/menu, we need to implement our own wallpaper slideshow to work with the above implementations of everything
@@ -56,7 +61,7 @@ After the setup of everything, we need to tackle the problem of wallpaper slides
 To automate the wallpaper changes without relying on KDE's built-in slideshow (which doesn't trigger Pywal), we use a custom bash script paired with a Systemd user timer. This ensures zero idle battery drain while automatically updating your entire system's theme on a schedule.
 
 ### 1. The Slideshow Script
-File: `~/.local/bin/wal-slideshow`
+File: `~/.local/bin/wal-slideshow` ([wal-slideshow](./wal-slideshow))
 - Grabs a random image from your designated wallpapers folder and feeds it into the `wal-kde` master script. 
 *(Note: Change `WALLPAPER_DIR` inside the script to match your actual wallpaper folder path).*
 
@@ -80,7 +85,7 @@ Give necessary permissions: `chmod +x ~/.local/bin/wal-slideshow`
 
 Instead of a heavy background daemon, a lightweight Systemd timer handles the scheduling.
 
-Create the Service File at `~/.config/systemd/user/wal-slideshow.service`:
+Create the Service File at `~/.config/systemd/user/wal-slideshow.service` ([wal-slideshow.service](./systemd/wal-slideshow.service)):
 
 ```ini
 [Unit]
@@ -92,7 +97,7 @@ ExecStart=%h/.local/bin/wal-slideshow
 
 ```
 
-Create the Timer File at `~/.config/systemd/user/wal-slideshow.timer`:
+Create the Timer File at `~/.config/systemd/user/wal-slideshow.timer` ([wal-slideshow.timer](./systemd/wal-slideshow.timer)):
 *(You can change `30min` to your preferred interval, e.g., `1h` or `15min`)*
 
 ```ini
@@ -127,6 +132,9 @@ Make sure the **Wallpaper Type** is set to **Image**, not *Slideshow*. Our Syste
 2. **Window Titlebars / Accent Colors:**
 Open **KDE System Settings** -> **Appearance** -> **Colors**.
 Under the Accent Color section, ensure **"Apply accent color to window titlebars"** is **UNCHECKED**. If this is checked, KDE will overwrite the `[Colors:Header]` rules we generated in the Python script.
+Also note **"Use accent color from wallpaper"**: when enabled, KDE overrides `[Colors:Selection]` and active accent highlights using its wallpaper picker while keeping the dark surface colors from `Pywal.colors`; uncheck it if you want `pywal-to-kde` to control selection and accent colors directly.
+3. **Reloading after editing `Pywal.colors`:**
+`plasma-apply-colorscheme Pywal` skips reloading if `Pywal` is already the active color scheme. After manual edits to `pywal-to-kde`, briefly switch schemes (`plasma-apply-colorscheme BreezeDark && plasma-apply-colorscheme Pywal`) to force Plasma to re-read `~/.local/share/color-schemes/Pywal.colors`.
 
 ---
 
@@ -155,5 +163,3 @@ wal-kde ~/Pictures/Wallpapers/your-image.jpg
 ### Resource Usage
 
 This entire setup is **event-driven**. When the wallpaper isn't changing, the scripts consume **0% CPU and < 1MB RAM**. The theming only takes ~2 seconds of processing power every 30 minutes, meaning this "rice" has virtually zero impact on the laptop's battery life since it is really important to me to keep this effecient as possible. 
-
-```
